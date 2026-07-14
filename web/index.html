@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>.hapaTrellis Dashboard</title>
+    <link rel="stylesheet" href="/app.css" />
+  </head>
+  <body>
+    <script>
+      window.__HAPA_TRELLIS_BOOTSTRAP__ = __HAPA_TRELLIS_BOOTSTRAP__;
+    </script>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Hapa Protocol Node</p>
+        <h1>.hapaTrellis Dashboard</h1>
+      </div>
+      <div class="badges">
+        <span id="healthBadge" class="badge muted">health pending</span>
+        <span id="engineBadge" class="badge muted">engine pending</span>
+      </div>
+    </header>
+    <main class="grid">
+      <section class="panel hero">
+        <p class="eyebrow">Doctrine</p>
+        <h2>Integrity > Flow > Form > Decoration</h2>
+        <p>Queue-first image-to-3D generation with truthful task state, artifact vault outputs, and provenance-bearing Cards.</p>
+        <div class="actions">
+          <button id="refreshButton">Refresh Runtime</button>
+          <button id="stubButton">Queue Stub GLB</button>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Engine Readiness</h2>
+        <dl id="engineStatus" class="kv"></dl>
+      </section>
+      <section class="panel">
+        <h2>Forge Command</h2>
+        <label>Image path <input id="imagePathInput" placeholder="/path/to/image.png" /></label>
+        <label>Engine
+          <select id="engineInput">
+            <option value="stub">stub</option>
+            <option value="trellis-mac">trellis-mac</option>
+          </select>
+        </label>
+        <label>Format
+          <select id="formatInput">
+            <option value="glb">glb</option>
+            <option value="obj">obj</option>
+          </select>
+        </label>
+        <button id="generateButton">Queue Generation</button>
+      </section>
+      <section class="panel wide">
+        <h2>Task Queue</h2>
+        <div id="tasks" class="cards"></div>
+      </section>
+      <section class="panel wide">
+        <h2>Assets</h2>
+        <div id="assets" class="cards"></div>
+      </section>
+      <section class="panel wide">
+        <h2>Director Track</h2>
+        <pre id="events"></pre>
+      </section>
+      <section class="panel wide">
+        <h2>Last API Response</h2>
+        <pre id="response"></pre>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+
+  <script data-hapa-kanban-ingress="hapa-app-hapa-trellis">
+    (function () {
+      var projectId = 'hapa-app-hapa-trellis';
+      var boardUrl = 'http://127.0.0.1:5181/?project=' + encodeURIComponent(projectId);
+      function mountKanbanIngress() {
+        if (!document.body || document.querySelector('[data-hapa-kanban-link="' + projectId + '"]')) return;
+        var link = document.createElement('a');
+        link.href = boardUrl;
+        link.target = '_blank';
+        link.rel = 'noreferrer';
+        link.textContent = 'Kanban';
+        link.className = 'hapa-kanban-ingress';
+        link.dataset.hapaKanbanLink = projectId;
+        link.setAttribute('aria-label', 'Open Overwatch Kanban board for ' + projectId);
+        Object.assign(link.style, {
+          position: 'fixed',
+          right: '16px',
+          bottom: '16px',
+          zIndex: '2147483000',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: '38px',
+          padding: '0 14px',
+          border: '1px solid rgba(55, 215, 255, 0.55)',
+          borderRadius: '8px',
+          background: 'rgba(2, 6, 23, 0.92)',
+          color: '#dffbff',
+          font: '700 12px/1.1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+          letterSpacing: '0',
+          textDecoration: 'none',
+          boxShadow: '0 0 18px rgba(55, 215, 255, 0.22)',
+          backdropFilter: 'blur(10px)'
+        });
+        document.body.appendChild(link);
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mountKanbanIngress, { once: true });
+      } else {
+        mountKanbanIngress();
+      }
+    }());
+  </script>
+</body>
+</html>

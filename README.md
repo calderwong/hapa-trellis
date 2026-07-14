@@ -1,0 +1,130 @@
+# hapa-trellis
+
+`.hapaTrellis` is a Mac-first Hapa node for image-to-3D asset generation. It exposes one truthful command contract across UI, CLI, and API, uses a local authenticated FastAPI service for long-running generation, and mints generated 3D assets as provenance-bearing Hapa Cards.
+
+## Current phase
+
+This scaffold implements the Phase 0/1 truth spine:
+
+- Local FastAPI node with bearer auth
+- `.node_token` discovery
+- SQLite task, asset, and event projection
+- Async queue and worker lifecycle
+- Deterministic stub engine for tests
+- Trellis Mac adapter seam
+- CLI/API command parity
+- SwiftUI package shell with Mode Gravity surfaces
+- Electron desktop shell and double-click launcher
+
+The real Trellis Mac engine is integrated behind `HAPA_TRELLIS_ENGINE=trellis-mac` and `HAPA_TRELLIS_ENGINE_DIR=/path/to/trellis-mac`.
+If `HAPA_TRELLIS_ENGINE_DIR` is not set, the node attempts to auto-detect a local checkout at:
+
+```text
+/Users/calderwong/Desktop/Project Cymatica_Vision/cymatica/hapa-trellis-mac-3d-generation/upstream/trellis-mac
+```
+
+## Quick start
+
+```bash
+python3.11 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e .
+hapa-trellis serve
+```
+
+In another terminal:
+
+```bash
+TOKEN=$(cat .node_token)
+curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8750/capabilities
+```
+
+## Generate with the stub engine
+
+```bash
+hapa-trellis generate --image-path /path/to/input.png --output-format glb --quality standard
+```
+
+The stub engine creates deterministic local assets and Cards without downloading Trellis weights. It is for parity, queue, and provenance tests only.
+
+## Real Trellis Mac engine
+
+Set:
+
+```bash
+export HAPA_TRELLIS_ENGINE=trellis-mac
+export HAPA_TRELLIS_ENGINE_DIR=/path/to/trellis-mac
+```
+
+The adapter expects a Trellis Mac checkout with a usable Python environment and `generate.py`. Model downloads, Hugging Face authentication, and gated model access must be handled explicitly by the operator.
+
+Check readiness:
+
+```bash
+.venv/bin/hapa-trellis doctor
+scripts/check_trellis_model_access.sh
+```
+
+If the checkout is found but not ready, run the upstream setup explicitly:
+
+```bash
+cd /Users/calderwong/Desktop/Project\ Cymatica_Vision/cymatica/hapa-trellis-mac-3d-generation/upstream/trellis-mac
+hf auth login
+bash setup.sh
+```
+
+Then launch with:
+
+```bash
+export HAPA_TRELLIS_ENGINE=trellis-mac
+export HAPA_TRELLIS_ENGINE_DIR=/Users/calderwong/Desktop/Project\\ Cymatica_Vision/cymatica/hapa-trellis-mac-3d-generation/upstream/trellis-mac
+.venv/bin/hapa-trellis serve
+```
+
+The adapter runs `generate.py` using the Trellis checkout's `.venv/bin/python` by default. Override with `HAPA_TRELLIS_ENGINE_PYTHON` if needed.
+
+Run a real queued smoke after model access is granted:
+
+```bash
+scripts/generate_real_trellis_asset.sh
+```
+
+## Dashboard
+
+Run:
+
+```bash
+./launch_hapa_trellis_desktop.command
+```
+
+Or double-click:
+
+```text
+/Users/calderwong/Desktop/Launch Hapa Trellis.command
+```
+
+The desktop launcher starts the Electron shell, which launches or reuses the local FastAPI node, validates `.hapaTrellis` health/capabilities, and loads the authenticated loopback dashboard.
+
+Developer launch commands:
+
+```bash
+scripts/launch_hapa_trellis.sh --setup
+scripts/launch_hapa_trellis.sh --run
+scripts/launch_hapa_trellis.sh --electron
+scripts/launch_hapa_trellis.sh --open
+```
+
+## Runtime files
+
+- `.node_token`: local bearer token
+- `data/hapa_trellis.db`: SQLite projection
+- `data/runtime.json`: local runtime discovery record
+- `~/hapa_artifacts/hapa-trellis/runs/<task_id>/`: generated assets and Cards
+
+## Doctrine
+
+- Integrity over fake progress
+- Queue-first for heavy generation
+- Hypercore/Card provenance compatibility
+- CLI/API/UI parity
+- Loopback-first local control plane

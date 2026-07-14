@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hapa.local/contracts/trellis_command.schema.json",
+  "title": "Hapa Trellis Command Envelope",
+  "type": "object",
+  "required": ["api_version", "command_id", "actor", "kind", "payload"],
+  "properties": {
+    "api_version": { "type": "string", "const": "v1" },
+    "command_id": { "type": "string", "minLength": 1 },
+    "actor": { "type": "string", "minLength": 1 },
+    "kind": {
+      "type": "string",
+      "enum": ["generate.3d_asset", "capabilities.get", "tasks.get", "tasks.list", "assets.get", "assets.list"]
+    },
+    "mode": { "type": "string", "enum": ["browse", "forge", "navigate", "compose"] },
+    "payload": { "type": "object" },
+    "provenance": { "type": "object" },
+    "options": { "type": "object" }
+  },
+  "additionalProperties": false
+}
