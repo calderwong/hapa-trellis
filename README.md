@@ -2,6 +2,16 @@
 
 `.hapaTrellis` is a Mac-first Hapa node for image-to-3D asset generation. It exposes one truthful command contract across UI, CLI, and API, uses a local authenticated FastAPI service for long-running generation, and mints generated 3D assets as provenance-bearing Hapa Cards.
 
+## Ownership and upstream attribution
+
+| Role | Source | What it owns |
+| --- | --- | --- |
+| Hapa Trellis node | This repository | Hapa auth, queue, persistence, Cards, telemetry, UI/API/CLI, desktop shells, stub engine, and the Trellis adapter. |
+| Upstream Trellis Mac | [shivampkumar/trellis-mac](https://github.com/shivampkumar/trellis-mac) | The Mac 3D-generation engine, port-specific implementation, setup, releases, and upstream performance/quality claims. |
+| Foundational upstream | [Microsoft TRELLIS.2](https://github.com/microsoft/TRELLIS.2) | The underlying TRELLIS.2 research and implementation lineage used by the Mac port. |
+
+**Hapa relationship: Integrated.** Hapa does not claim invention of Trellis, Trellis Mac, their model, or their generation results. The Hapa-owned work is the node contract and integration layer around the explicitly configured upstream engine.
+
 ## Current phase
 
 This scaffold implements the Phase 0/1 truth spine:
