@@ -10,6 +10,25 @@ Use Hapa as an artist kit. Apps and nodes are work surfaces or specialized paint
 Calder welcomes **for-profit and nonprofit teams and organizations** to suggest a clearly attributed ecosystem presence, service integration, public-interest pilot, connector, Card/Deck, agent route, or future decentralized-commerce experiment. This is an open invitation to explore, not a promise of partnership, acceptance, compatibility, decentralization, funding, commerce capability, or commercial outcome. Canonical guidance: `$HAPA_FRONT_DOOR_ROOT/docs/ECOSYSTEM_STAGE_AND_PARTICIPATION.md` ([public copy](https://github.com/calderwong/hapa/blob/main/docs/ECOSYSTEM_STAGE_AND_PARTICIPATION.md)).
 <!-- HAPA_ECOSYSTEM_CONTEXT_END -->
 
+## Place in the Hapa artist kit
+
+Hapa Trellis is an image-to-3D preparation and provenance work surface. It lets
+an operator or agent begin from an image Card, queue a bounded generation job,
+and return a 3D asset plus source/engine lineage that another Hapa app can
+inspect instead of treating an opaque model output as ownerless truth.
+
+| Question | Truthful answer |
+| --- | --- |
+| Best jump-off point for | Local image-to-3D queue, API/CLI/UI integration, deterministic pipeline tests, and provenance-bearing 3D Asset Cards. |
+| Hapa-owned layer | Loopback auth, task queue, persistence, telemetry, Cards, UI/API/CLI/desktop shells, deterministic stub, and engine adapter. |
+| Upstream-owned layer | The Trellis Mac port and Microsoft TRELLIS.2 research/model/runtime; their licenses, model terms, access, quality, and performance claims remain upstream. |
+| Neighboring Hapa capabilities | Source-image/Card origins provide inputs; Overwind may acknowledge a separately published Card event; Avatar/scene/viewer nodes may consume an approved 3D asset. No live Card-plane publication is declared here. |
+| What the stub proves | Queue, parity, persistence, and provenance mechanics only—not Trellis model availability or 3D quality. |
+
+**Current state:** Phase 0/1 prototype integration. API/CLI/UI parity is declared
+for the deterministic stub surface. The real engine is optional, separately
+configured, and subject to upstream setup and model-access requirements.
+
 `.hapaTrellis` is a Mac-first Hapa node for image-to-3D asset generation. It exposes one truthful command contract across UI, CLI, and API, uses a local authenticated FastAPI service for long-running generation, and mints generated 3D assets as provenance-bearing Hapa Cards.
 
 ## Ownership and upstream attribution
@@ -36,12 +55,11 @@ This scaffold implements the Phase 0/1 truth spine:
 - SwiftUI package shell with Mode Gravity surfaces
 - Electron desktop shell and double-click launcher
 
-The real Trellis Mac engine is integrated behind `HAPA_TRELLIS_ENGINE=trellis-mac` and `HAPA_TRELLIS_ENGINE_DIR=/path/to/trellis-mac`.
-If `HAPA_TRELLIS_ENGINE_DIR` is not set, the node attempts to auto-detect a local checkout at:
-
-```text
-/Users/calderwong/Desktop/Project Cymatica_Vision/cymatica/hapa-trellis-mac-3d-generation/upstream/trellis-mac
-```
+The real Trellis Mac engine is integrated behind
+`HAPA_TRELLIS_ENGINE=trellis-mac` and
+`HAPA_TRELLIS_ENGINE_DIR=/path/to/trellis-mac`. A legacy Calder-workstation
+path may be auto-detected by the adapter, but public clones should always set
+`HAPA_TRELLIS_ENGINE_DIR` explicitly.
 
 ## Quick start
 
@@ -88,7 +106,7 @@ scripts/check_trellis_model_access.sh
 If the checkout is found but not ready, run the upstream setup explicitly:
 
 ```bash
-cd /Users/calderwong/Desktop/Project\ Cymatica_Vision/cymatica/hapa-trellis-mac-3d-generation/upstream/trellis-mac
+cd /path/to/trellis-mac
 hf auth login
 bash setup.sh
 ```
@@ -97,7 +115,7 @@ Then launch with:
 
 ```bash
 export HAPA_TRELLIS_ENGINE=trellis-mac
-export HAPA_TRELLIS_ENGINE_DIR=/Users/calderwong/Desktop/Project\\ Cymatica_Vision/cymatica/hapa-trellis-mac-3d-generation/upstream/trellis-mac
+export HAPA_TRELLIS_ENGINE_DIR=/path/to/trellis-mac
 .venv/bin/hapa-trellis serve
 ```
 
@@ -120,7 +138,7 @@ Run:
 Or double-click:
 
 ```text
-/Users/calderwong/Desktop/Launch Hapa Trellis.command
+Launch Hapa Trellis.command
 ```
 
 The desktop launcher starts the Electron shell, which launches or reuses the local FastAPI node, validates `.hapaTrellis` health/capabilities, and loads the authenticated loopback dashboard.
@@ -148,3 +166,12 @@ scripts/launch_hapa_trellis.sh --open
 - Hypercore/Card provenance compatibility
 - CLI/API/UI parity
 - Loopback-first local control plane
+
+## Publication and license boundary
+
+The Hapa integration layer is attributed to Hapa.ai / Calder Wong unless a file
+says otherwise. Microsoft TRELLIS.2, Trellis Mac, FastAPI, Electron, and other
+dependencies remain independent upstream work under their own licenses and
+model terms. No repository-wide license grant is currently declared. Public
+visibility does not grant model access, redistribute upstream weights, or
+validate upstream quality/performance claims.

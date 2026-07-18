@@ -13,7 +13,31 @@
 
 ## Repository role
 
-This is the canonical local source root for **hapa trellis**. Read `README.md` and `hapa-node.json` before implementation, and preserve the declared UI, CLI, API, data, and Hapa coordination boundaries.
+`hapa-trellis` is Hapa's Mac-first image-to-3D integration node. It owns the
+local auth, queue, persistence, provenance Cards, telemetry, UI/API/CLI/desktop
+surfaces, deterministic test stub, and adapter seam. It does not own the
+Trellis Mac engine, Microsoft TRELLIS.2, upstream models, weights, setup,
+licenses, quality, or performance claims.
+
+## Capability orientation for agents
+
+- **Paint/work surface:** turn an explicitly sourced image into a queued 3D
+  generation task and a provenance-bearing asset/Card result.
+- **Jump-off rule:** use the deterministic stub to validate Hapa contracts; use
+  a separately configured upstream engine only when its environment, model
+  access, and terms are ready.
+- **Current claim:** `phase-0-1-prototype-integration`. API/CLI/UI parity is
+  bounded to the stub. A successful stub task is not proof of Trellis model
+  availability or output quality.
+- **Custody:** keep source-image rights, engine/model identity, parameters,
+  hashes, outputs, and operator decisions explicit. No live Overwind Card
+  acknowledgement path is declared.
+- **Attribution:** preserve `NOTICE.md` and the upstream links in
+  `hapa-node.json`; never present upstream research, ports, model access, or
+  generation claims as Hapa inventions.
+
+Read `README.md`, `NOTICE.md`, `SECURITY.md`, `hapa-node.json`, and
+`docs/INTERFACES.md` before implementation.
 
 ## Safe edit boundaries
 
@@ -21,6 +45,10 @@ This is the canonical local source root for **hapa trellis**. Read `README.md` a
 - Preserve source provenance and append-only Hapa board/event history.
 - Prefer loopback defaults for local services and do not broaden authority through implementation convenience.
 - Verify the relevant package, runtime, smoke, and UI checks documented by the repository before handoff.
+- Keep the stub and real-engine results visibly distinct in API, CLI, UI,
+  telemetry, Cards, tests, and documentation.
+- Keep model weights, gated credentials, input media, generated assets,
+  `.node_token`, and runtime databases outside Git.
 
 ## New Application Build Gate
 
