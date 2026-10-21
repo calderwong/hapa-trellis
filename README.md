@@ -175,3 +175,8 @@ dependencies remain independent upstream work under their own licenses and
 model terms. No repository-wide license grant is currently declared. Public
 visibility does not grant model access, redistribute upstream weights, or
 validate upstream quality/performance claims.
+
+## Documentation
+
+Use the [documentation index](docs/INDEX.md) for this checkout's interface,
+source ownership and verification boundaries.
