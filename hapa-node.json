@@ -1,4 +1,4 @@
-{
+{"id":"hapa-trellis","name":"Hapa Trellis","intention":"Image-to-3D generation node with provenance-bearing asset cards.",
   "schemaVersion": "hapa.node.v1",
   "node_type": "hapa-trellis",
   "canonical_id": "hapa-trellis",
