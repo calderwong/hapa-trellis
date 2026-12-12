@@ -44,6 +44,8 @@ class TrellisRouter:
             "api": {
                 "health": "/health",
                 "local_session": "/local/session",
+                "session_method": "POST",
+                "docs": "/v1/docs/{name}",
                 "commands": "/v1/commands",
                 "tasks": "/v1/tasks",
                 "assets": "/v1/assets",

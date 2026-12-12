@@ -2,6 +2,7 @@
 
 - [Overview, setup and operation](../README.md)
 - [Agent rules](../AGENTS.md)
+- [Feature verification](FEATURE_PARITY.md)
 - [Interface contract](INTERFACES.md)
 - [Upstream notice](../NOTICE.md)
 - [Security](../SECURITY.md)

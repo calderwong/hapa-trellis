@@ -12,6 +12,8 @@ Use Hapa as an artist kit. Apps and nodes are work surfaces or specialized paint
 Calder welcomes **for-profit and nonprofit teams and organizations** to suggest a clearly attributed ecosystem presence, service integration, public-interest pilot, connector, Card/Deck, agent route, or future decentralized-commerce experiment. This is an open invitation to explore, not a promise of partnership, acceptance, compatibility, decentralization, funding, commerce capability, or commercial outcome. Canonical guidance: `$HAPA_FRONT_DOOR_ROOT/docs/ECOSYSTEM_STAGE_AND_PARTICIPATION.md` ([public copy](https://github.com/calderwong/hapa/blob/main/docs/ECOSYSTEM_STAGE_AND_PARTICIPATION.md)).
 <!-- HAPA_ECOSYSTEM_CONTEXT_END -->
 
+[Hapa integration](https://github.com/calderwong/hapa-trellis) · [Trellis Mac](https://github.com/shivampkumar/trellis-mac) · [Microsoft TRELLIS.2](https://github.com/microsoft/TRELLIS.2)
+
 ## Place in the Hapa artist kit
 
 Hapa Trellis is an image-to-3D preparation and provenance work surface. It lets
@@ -72,18 +74,30 @@ python -m pip install -e .
 hapa-trellis serve
 ```
 
-In another terminal:
+Open http://127.0.0.1:8750/ in a local browser. The dashboard establishes its
+own short-lived session. Use **Operator guides** for the README, interface
+contract and verification table. The CLI discovers its credential locally.
+With the same virtual environment active, check the node from a second shell.
 
 ```bash
-TOKEN=$(cat .node_token)
-curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8750/capabilities
+hapa-trellis health
+hapa-trellis capabilities
 ```
+
+If the service is unreachable, confirm the configured port and literal loopback
+address. If the dashboard stops refreshing, use **Refresh Runtime**. Check the
+queue before resubmitting a command whose outcome is unclear. A session timeout
+does not cancel work already accepted by the queue.
 
 ## Generate with the stub engine
 
 ```bash
 hapa-trellis generate --image-path /path/to/input.png --output-format glb --quality standard
 ```
+
+In the browser, enter the path of an authorized local image before choosing
+**Queue Stub GLB**. The task ID appears as soon as the node accepts the job.
+Watch for a successful terminal status before selecting **Download**.
 
 The stub engine creates deterministic local assets and Cards without downloading Trellis weights. It is for parity, queue, and provenance tests only.
 
@@ -177,6 +191,19 @@ dependencies remain independent upstream work under their own licenses and
 model terms. No repository-wide license grant is currently declared. Public
 visibility does not grant model access, redistribute upstream weights, or
 validate upstream quality/performance claims.
+
+## Verify without model access
+
+Use the project virtual environment and Node 20 or later. The API test owns
+one temporary loopback listener and an isolated stub queue. It creates no
+production tasks. The policy and client checks require no running server.
+
+```bash
+.venv/bin/python -B tests/session_policy.py
+node tests/session_client.cjs
+.venv/bin/python -B tests/run_api_smoke.py
+.venv/bin/python -B tests/run_baseline.py
+```
 
 ## Documentation
 

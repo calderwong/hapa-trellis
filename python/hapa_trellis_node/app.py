@@ -1,14 +1,13 @@
 from __future__ import annotations
 
-import json
 import os
 import sys
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 
-from .auth import BearerAuth
+from .auth import BrowserSessions, authorize, require_browser
 from .config import Settings, load_settings, write_runtime
 from .engine_status import assess_trellis_engine
 from .models import CommandEnvelope
@@ -25,6 +24,7 @@ async def lifespan(app: FastAPI):
     router = TrellisRouter(settings, store)
     worker = TrellisWorker(settings, store)
     worker.start()
+    app.state.sessions = BrowserSessions(settings.port)
     app.state.settings = settings
     app.state.store = store
     app.state.router = router
@@ -36,7 +36,7 @@ async def lifespan(app: FastAPI):
         store.close()
 
 
-app = FastAPI(title="hapa-trellis", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="hapa-trellis", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None)
 
 
 def settings_dep() -> Settings:
@@ -48,36 +48,43 @@ def router_dep() -> TrellisRouter:
 
 
 async def auth_dep(request: Request, settings: Settings = Depends(settings_dep)) -> None:
-    await BearerAuth(settings)(request)
-
-
-def _is_loopback_request(request: Request) -> bool:
-    client_host = request.client.host if request.client else ""
-    return client_host in {"127.0.0.1", "::1", "localhost"}
+    authorize(request, settings)
 
 
 @app.get("/", response_class=HTMLResponse)
 def index(settings: Settings = Depends(settings_dep)) -> HTMLResponse:
-    web_index = settings.project_root / "web" / "index.html"
-    bootstrap = {
-        "baseUrl": f"http://{settings.host}:{settings.port}",
-        "token": settings.token,
-        "engine": settings.engine,
-        "artifactRoot": str(settings.artifact_root),
-    }
-    if web_index.exists():
-        html = web_index.read_text(encoding="utf-8").replace(
-            "__HAPA_TRELLIS_BOOTSTRAP__",
-            json.dumps(bootstrap),
-        )
-    else:
-        html = "<!doctype html><title>.hapaTrellis</title><h1>.hapaTrellis</h1>"
-    return HTMLResponse(html, headers={"Cache-Control": "no-store"})
+    return HTMLResponse((settings.project_root / "web/index.html").read_text(encoding="utf-8"), headers={
+        "Cache-Control": "no-store",
+        "Referrer-Policy": "no-referrer",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+    })
+
+
+@app.get("/v1/docs/{name}")
+def guide(name: str, _: None = Depends(auth_dep), settings: Settings = Depends(settings_dep)) -> dict:
+    docs = {"overview": "README.md", "interfaces": "docs/INTERFACES.md", "parity": "docs/FEATURE_PARITY.md"}
+    if name not in docs:
+        raise HTTPException(404, "Unknown guide")
+    path = settings.project_root / docs[name]
+    if not path.is_file() or path.resolve() != path or path.stat().st_size > 262144:
+        raise HTTPException(404, "Guide unavailable")
+    return {"source": docs[name], "body": path.read_text(encoding="utf-8")}
+
+
+@app.get("/docs", include_in_schema=False)
+@app.get("/redoc", include_in_schema=False)
+def api_reference() -> PlainTextResponse:
+    return PlainTextResponse("Trellis API v1 · /openapi.json\nOpen / for Operator guides and interface coverage.")
 
 
 @app.get("/app.css")
 def app_css(settings: Settings = Depends(settings_dep)) -> FileResponse:
     return FileResponse(settings.project_root / "web" / "app.css", media_type="text/css", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/session.js")
+def browser_client(settings: Settings = Depends(settings_dep)) -> FileResponse:
+    return FileResponse(settings.project_root / "web/session.js", media_type="application/javascript", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/app.js")
@@ -93,25 +100,21 @@ def health(settings: Settings = Depends(settings_dep)) -> dict[str, object]:
         "node": ".hapaTrellis",
         "api_version": "v1",
         "runtime": {"python_version": sys.version.split()[0], "pid": os.getpid()},
-        "auth": {"bearer_required": True, "local_session": "/local/session"},
-        "base_url": f"http://{settings.host}:{settings.port}",
+        "auth": {"bearer_required": True, "local_session": "/local/session", "session_method": "POST" if getattr(app.state, "listener", None) else None},
+        "base_url": settings.base_url,
     }
 
 
-@app.get("/local/session")
-def local_session(request: Request, settings: Settings = Depends(settings_dep)) -> dict[str, object]:
-    if not _is_loopback_request(request):
-        raise HTTPException(status_code=403, detail="local session is loopback-only")
-    return {
-        "ok": True,
-        "service": "hapa-trellis",
-        "node": ".hapaTrellis",
-        "api_version": "v1",
-        "base_url": f"http://{settings.host}:{settings.port}",
-        "token": settings.token,
-        "token_path": str(settings.token_path),
-        "artifact_root": str(settings.artifact_root),
-    }
+@app.post("/local/session")
+async def local_session(request: Request, response: Response, settings: Settings = Depends(settings_dep)) -> dict:
+    require_browser(request, settings)
+    if request.url.query or "authorization" in request.headers or "transfer-encoding" in request.headers:
+        raise HTTPException(400, "Empty session request required")
+    async for chunk in request.stream():
+        if chunk:
+            raise HTTPException(400, "Empty session request required")
+    request.app.state.sessions.issue(request, response)
+    return {"ok": True, "node": ".hapaTrellis"}
 
 
 @app.get("/capabilities")

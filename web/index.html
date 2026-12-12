@@ -7,9 +7,6 @@
     <link rel="stylesheet" href="/app.css" />
   </head>
   <body>
-    <script>
-      window.__HAPA_TRELLIS_BOOTSTRAP__ = __HAPA_TRELLIS_BOOTSTRAP__;
-    </script>
     <header class="topbar">
       <div>
         <p class="eyebrow">Hapa Protocol Node</p>
@@ -22,13 +19,16 @@
     </header>
     <main class="grid">
       <section class="panel hero">
-        <p class="eyebrow">Doctrine</p>
-        <h2>Integrity > Flow > Form > Decoration</h2>
-        <p>Queue-first image-to-3D generation with truthful task state, artifact vault outputs, and provenance-bearing Cards.</p>
+        <p class="eyebrow">Local generation</p>
+        <h2>Queue an image for 3D generation</h2>
+        <p>Enter a local image path below. The stub tests the queue with a deterministic sample. The real engine requires separate setup.</p>
         <div class="actions">
+          <a href="http://127.0.0.1:5181/?project=hapa-app-hapa-trellis" data-hapa-kanban-link="hapa-app-hapa-trellis" target="_blank" rel="noreferrer">Kanban</a>
           <button id="refreshButton">Refresh Runtime</button>
           <button id="stubButton">Queue Stub GLB</button>
         </div>
+        <p id="connection" role="status">Connecting…</p>
+        <p id="activity" role="status"></p>
       </section>
       <section class="panel">
         <h2>Engine Readiness</h2>
@@ -64,54 +64,20 @@
         <pre id="events"></pre>
       </section>
       <section class="panel wide">
+        <h2>Operator guides</h2>
+        <div class="actions">
+          <button data-doc="overview">README</button>
+          <button data-doc="interfaces">Interfaces</button>
+          <button data-doc="parity">Verification</button>
+        </div>
+        <pre id="guide" tabindex="0" aria-live="polite">Choose a guide to read this checkout’s documentation.</pre>
+      </section>
+      <section class="panel wide">
         <h2>Last API Response</h2>
         <pre id="response"></pre>
       </section>
     </main>
+    <script src="/session.js"></script>
     <script src="/app.js"></script>
-
-  <script data-hapa-kanban-ingress="hapa-app-hapa-trellis">
-    (function () {
-      var projectId = 'hapa-app-hapa-trellis';
-      var boardUrl = 'http://127.0.0.1:5181/?project=' + encodeURIComponent(projectId);
-      function mountKanbanIngress() {
-        if (!document.body || document.querySelector('[data-hapa-kanban-link="' + projectId + '"]')) return;
-        var link = document.createElement('a');
-        link.href = boardUrl;
-        link.target = '_blank';
-        link.rel = 'noreferrer';
-        link.textContent = 'Kanban';
-        link.className = 'hapa-kanban-ingress';
-        link.dataset.hapaKanbanLink = projectId;
-        link.setAttribute('aria-label', 'Open Overwatch Kanban board for ' + projectId);
-        Object.assign(link.style, {
-          position: 'fixed',
-          right: '16px',
-          bottom: '16px',
-          zIndex: '2147483000',
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          minHeight: '38px',
-          padding: '0 14px',
-          border: '1px solid rgba(55, 215, 255, 0.55)',
-          borderRadius: '8px',
-          background: 'rgba(2, 6, 23, 0.92)',
-          color: '#dffbff',
-          font: '700 12px/1.1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-          letterSpacing: '0',
-          textDecoration: 'none',
-          boxShadow: '0 0 18px rgba(55, 215, 255, 0.22)',
-          backdropFilter: 'blur(10px)'
-        });
-        document.body.appendChild(link);
-      }
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', mountKanbanIngress, { once: true });
-      } else {
-        mountKanbanIngress();
-      }
-    }());
-  </script>
-</body>
+  </body>
 </html>

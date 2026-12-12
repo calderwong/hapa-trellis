@@ -16,7 +16,7 @@ let mainWindow = null;
 let startupError = '';
 
 function baseUrl() {
-  return `http://${HOST}:${activePort}`;
+  return 'http://' + (HOST === '::1' ? '[::1]' : HOST) + ':' + activePort;
 }
 
 function sleep(ms) {
@@ -33,27 +33,30 @@ function canListen(port) {
   });
 }
 
-async function findFreePort(startPort, maxOffset = 40) {
-  for (let candidate = startPort; candidate <= startPort + maxOffset; candidate += 1) {
-    if (await canListen(candidate)) return candidate;
-  }
-  throw new Error(`No free port found on ${HOST} in range ${startPort}-${startPort + maxOffset}`);
-}
-
-function requestJson(endpoint, token = '') {
+function requestJson(endpoint, method = 'GET', cookie = '') {
   return new Promise((resolve, reject) => {
     const req = http.request(
       {
         hostname: HOST,
         port: activePort,
         path: endpoint,
-        method: 'GET',
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        method,
+        headers: {
+          Origin: baseUrl(),
+          'Sec-Fetch-Site': 'same-origin',
+          'X-Hapa-Intent': 'trellis-dashboard',
+          ...(cookie ? { Cookie: cookie } : {}),
+        },
       },
       (res) => {
+        const issued = res.headers['set-cookie']?.[0]?.split(';')[0];
         let raw = '';
         res.setEncoding('utf8');
         res.on('data', (chunk) => {
+          if (raw.length + chunk.length > 65536) {
+            req.destroy(new Error('Unexpected response size'));
+            return;
+          }
           raw += chunk;
         });
         res.on('end', () => {
@@ -62,18 +65,19 @@ function requestJson(endpoint, token = '') {
             try {
               payload = JSON.parse(raw);
             } catch {
-              reject(new Error(`Invalid JSON from ${endpoint}: ${raw.slice(0, 200)}`));
+              reject(new Error(`Invalid JSON from ${endpoint}`));
               return;
             }
           }
           if (Number(res.statusCode || 0) >= 200 && Number(res.statusCode || 0) < 300) {
-            resolve(payload);
+            resolve({ payload, issued });
             return;
           }
-          reject(new Error(`HTTP ${res.statusCode} from ${endpoint}: ${raw.slice(0, 200)}`));
+          reject(new Error(`HTTP ${res.statusCode} from ${endpoint}`));
         });
       },
     );
+    req.setTimeout(2000, () => req.destroy(new Error('Local request timed out')));
     req.on('error', reject);
     req.end();
   });
@@ -130,17 +134,18 @@ function healthLooksLikeTrellis(health) {
       health.node === '.hapaTrellis' &&
       health.auth &&
       health.auth.local_session === '/local/session' &&
+      health.auth.session_method === 'POST' &&
       versionAtLeast(pyVersion, 3, 11),
   );
 }
 
 async function existingServerIsUsable() {
   try {
-    const health = await requestJson('/health');
+    const { payload: health } = await requestJson('/health');
     if (!healthLooksLikeTrellis(health)) return false;
-    const session = await requestJson('/local/session');
-    if (!session || !session.token) return false;
-    const capabilities = await requestJson('/capabilities', session.token);
+    const { issued } = await requestJson('/local/session', 'POST');
+    if (!issued || !issued.startsWith('hapa_trellis_' + activePort + '=')) return false;
+    const { payload: capabilities } = await requestJson('/capabilities', 'GET', issued);
     return Boolean(capabilities && capabilities.hapa_protocol && capabilities.hapa_protocol.ui_cli_api_parity);
   } catch {
     return false;
@@ -184,8 +189,11 @@ async function waitForServer(timeoutMs = 45000) {
 }
 
 async function ensureServer() {
+  if (!['127.0.0.1', '::1'].includes(HOST)) throw new Error('Use a literal loopback host.');
   if (await existingServerIsUsable()) return;
-  activePort = await findFreePort(activePort);
+  if (!(await canListen(activePort))) {
+    throw new Error('Port in use by an incompatible or unavailable service. Check it before starting a second worker.');
+  }
   startServer();
   await waitForServer();
 }
@@ -220,6 +228,8 @@ app.whenReady().then(async () => {
     await ensureServer();
   } catch (err) {
     dialog.showErrorBox('Hapa Trellis Startup Failed', String(err && err.message ? err.message : err));
+    app.quit();
+    return;
   }
   createWindow();
   app.on('activate', () => {

@@ -66,3 +66,10 @@ Whenever an agent picks up, resumes, or receives a handoff for a new application
 - Review the diff and keep credentials, runtime state, generated build output, and unrelated operator data out of Git.
 - Commit completed work before handoff unless the user explicitly asks for an uncommitted draft.
 - Use the repository's configured identity; never change global Git identity as part of a task.
+
+## Dashboard and release checks
+
+Verify the literal loopback session and the separate CLI credential path using
+the four checks in the README. Keep the operator guides allowlisted. Test a
+typed rejection, expiry recovery and ambiguous write response before changing
+retry behavior. Never record cookies, bearer values or session response headers.

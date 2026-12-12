@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+import socket
 import time
 import urllib.error
 import urllib.request
@@ -23,7 +25,7 @@ def _base_url(args: argparse.Namespace) -> str:
     if args.base_url:
         return args.base_url.rstrip("/")
     settings = _settings()
-    return f"http://{settings.host}:{settings.port}"
+    return settings.base_url
 
 
 def _token(args: argparse.Namespace) -> str:
@@ -66,8 +68,32 @@ def _envelope(kind: str, payload: dict, actor: str = "cli:hapa-trellis", mode: s
 
 
 def cmd_serve(args: argparse.Namespace) -> None:
-    settings = _settings()
-    uvicorn.run("hapa_trellis_node.app:app", host=args.host or settings.host, port=args.port or settings.port, reload=False)
+    host = args.host if args.host is not None else os.environ.get("HAPA_TRELLIS_HOST", "127.0.0.1")
+    port = args.port if args.port is not None else int(os.environ.get("HAPA_TRELLIS_PORT", "8750"))
+    if host not in {"127.0.0.1", "::1"} or not 1 <= port <= 65535:
+        _print_json({"ok": False, "error": "A literal loopback address and valid port are required"})
+        raise SystemExit(2)
+    family = socket.AF_INET6 if host == "::1" else socket.AF_INET
+    with socket.socket(family, socket.SOCK_STREAM) as listener:
+        listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        listener.bind((host, port))
+        run_listener(listener)
+
+
+def run_listener(listener: socket.socket) -> None:
+    """Attest the actual socket. A wildcard can look local in an ASGI request."""
+    from .app import app
+
+    host, port = listener.getsockname()[:2]
+    if host not in {"127.0.0.1", "::1"} or not port:
+        raise ValueError("Expected a bound loopback socket")
+    os.environ.update(HAPA_TRELLIS_HOST=host, HAPA_TRELLIS_PORT=str(port))
+    app.state.listener = (host, port)
+    try:
+        uvicorn.run(app, fd=listener.fileno(), reload=False, proxy_headers=False,
+                    workers=1, access_log=False)
+    finally:
+        app.state.listener = None
 
 
 def cmd_health(args: argparse.Namespace) -> None:

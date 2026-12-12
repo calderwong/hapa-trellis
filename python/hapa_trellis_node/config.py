@@ -26,6 +26,11 @@ class Settings:
     trellis_engine_python: Optional[Path]
     worker_poll_seconds: float
 
+    @property
+    def base_url(self) -> str:
+        host = "[::1]" if self.host == "::1" else self.host
+        return f"http://{host}:{self.port}"
+
 
 def _root() -> Path:
     raw = os.environ.get("HAPA_TRELLIS_ROOT")
@@ -84,7 +89,7 @@ def load_settings() -> Settings:
 def write_runtime(settings: Settings) -> None:
     runtime = {
         "service": "hapa-trellis",
-        "base_url": f"http://{settings.host}:{settings.port}",
+        "base_url": settings.base_url,
         "token_path": str(settings.token_path),
         "db_path": str(settings.db_path),
         "artifact_root": str(settings.artifact_root),
