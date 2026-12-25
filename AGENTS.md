@@ -73,3 +73,7 @@ Verify the literal loopback session and the separate CLI credential path using
 the four checks in the README. Keep the operator guides allowlisted. Test a
 typed rejection, expiry recovery and ambiguous write response before changing
 retry behavior. Never record cookies, bearer values or session response headers.
+
+## Code and documentation always sync — 2026-12-25
+
+Push what you commit, at once. Code and documentation always sync to this repository's home on GitHub, public or private, and nobody asks Calder about it. Data that a running copy made follows `.hapa/sync.json`; without a rule it stays. Keys never go. Never force. The rule: [Code, documentation and data](https://github.com/calderwong/hapa/blob/main/docs/CODE_DOCS_AND_DATA.md).
