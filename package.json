@@ -1,6 +1,7 @@
 {
   "name": "hapa-trellis-desktop",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "description": "Electron desktop shell for the Hapa Trellis node",
   "main": "electron/main.cjs",
